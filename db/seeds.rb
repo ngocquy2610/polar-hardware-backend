@@ -87,25 +87,27 @@ categories.each do |slug, category|
 end
 
 products = [
-  { sku: "SAMPLE-LAPTOP-001", name: "Sample Laptop 13", category: "sample-laptops", brand: brand, price: 1200, compare_at_price: 1400, cost_price: 900, stock_status: "instock", status: "active", screen_size: 13, touchscreen: true },
-  { sku: "SAMPLE-LAPTOP-002", name: "Sample Laptop 15", category: "sample-laptops", brand: brand, price: 1500, compare_at_price: 1600, cost_price: 1100, stock_status: "out_of_stock", status: "active", screen_size: 15, touchscreen: false },
-  { sku: "SAMPLE-LAPTOP-003", name: "Sample Laptop 16", category: "sample-laptops", brand: brand, price: 1800, compare_at_price: 1900, cost_price: nil, stock_status: "coming_soon", status: "inactive", screen_size: 16, touchscreen: nil },
-  { sku: "SAMPLE-MONITOR-001", name: "Sample Monitor 24", category: "sample-monitors", brand: inactive_brand, price: 200, compare_at_price: 250, cost_price: 150, stock_status: "instock", status: "inactive", screen_size: 24, touchscreen: false },
-  { sku: "SAMPLE-MONITOR-002", name: "Sample Monitor 27", category: "sample-monitors", brand: inactive_brand, price: 300, compare_at_price: 350, cost_price: 220, stock_status: "out_of_stock", status: "inactive", screen_size: 27, touchscreen: true },
-  { sku: "SAMPLE-MONITOR-003", name: "Sample Monitor 32", category: "sample-monitors", brand: inactive_brand, price: 400, compare_at_price: 450, cost_price: nil, stock_status: "coming_soon", status: "active", screen_size: 32, touchscreen: false }
+  { sku: "SAMPLE-LAPTOP-001", name: "Sample Laptop 13", category: "sample-laptops", brand: brand, price: 1200, compare_at_price: 1400, cost_price: 900, availability_status: "available", quantity: 10, status: "active", screen_size: 13, touchscreen: true },
+  { sku: "SAMPLE-LAPTOP-002", name: "Sample Laptop 15", category: "sample-laptops", brand: brand, price: 1500, compare_at_price: 1600, cost_price: 1100, availability_status: "available", quantity: 0, status: "active", screen_size: 15, touchscreen: false },
+  { sku: "SAMPLE-LAPTOP-003", name: "Sample Laptop 16", category: "sample-laptops", brand: brand, price: 1800, compare_at_price: 1900, cost_price: nil, availability_status: "coming_soon", quantity: 0, status: "inactive", screen_size: 16, touchscreen: nil },
+  { sku: "SAMPLE-MONITOR-001", name: "Sample Monitor 24", category: "sample-monitors", brand: inactive_brand, price: 200, compare_at_price: 250, cost_price: 150, availability_status: "available", quantity: 8, status: "inactive", screen_size: 24, touchscreen: false },
+  { sku: "SAMPLE-MONITOR-002", name: "Sample Monitor 27", category: "sample-monitors", brand: inactive_brand, price: 300, compare_at_price: 350, cost_price: 220, availability_status: "available", quantity: 0, status: "inactive", screen_size: 27, touchscreen: true },
+  { sku: "SAMPLE-MONITOR-003", name: "Sample Monitor 32", category: "sample-monitors", brand: inactive_brand, price: 400, compare_at_price: 450, cost_price: nil, availability_status: "coming_soon", quantity: 0, status: "active", screen_size: 32, touchscreen: false }
 ]
 
 products.each do |values|
   category_slug = values[:category]
   product = Product.find_or_initialize_by(sku: values[:sku])
   product.assign_attributes(
-    values.except(:category, :screen_size, :touchscreen).merge(
+    values.except(:category, :screen_size, :touchscreen, :quantity).merge(
       category: categories.fetch(category_slug),
       slug: values[:sku].downcase,
       description: "Sample #{values[:name].downcase}."
     )
   )
   product.save!
+  inventory = product.inventory || product.create_inventory!(quantity: values[:quantity])
+  inventory.update!(quantity: values[:quantity])
 
   specifications = {
     "model" => { value_string: values[:name] },
