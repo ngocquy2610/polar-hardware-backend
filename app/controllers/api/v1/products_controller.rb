@@ -9,11 +9,11 @@ module Api
       def index
         authorize Product
 
-        products = paginate(policy_scope(Product).includes(:brand, :category, :product_specifications))
+        products = paginate(policy_scope(Product).includes(:brand, :category, :product_specifications, :inventory))
         brands = policy_scope(Brand)
         categories = policy_scope(Category)
         render json: {
-          products: products,
+          products: products.as_json(methods: [:stock_quantity, :stock_status]),
           brands: brands,
           categories: categories,
           meta: pagination_meta(products)
@@ -24,7 +24,7 @@ module Api
         authorize @product
 
         render json: {
-          product: @product
+          product: product_json(@product)
         }
       end
 
@@ -36,7 +36,7 @@ module Api
           # save is a function, call save, then model will send INSERT query to DB, check success
           render json: {
             message: "Product created successfully",
-            product: product
+            product: product_json(product)
           }, status: :created
         else
           render json: {
@@ -52,7 +52,7 @@ module Api
         if @product.update(product_params)
           render json: {
             message: "Product updated successfully",
-            product: @product
+            product: product_json(@product)
           }, status: :ok
         else
           render json: {
@@ -80,8 +80,8 @@ module Api
       private
 
       def set_product
-        @product = policy_scope(Product).includes(:brand, :category, :product_specifications).find_by(id: params[:id]) ||
-                   policy_scope(Product).includes(:brand, :category, :product_specifications).find_by(slug: params[:id])
+        @product = policy_scope(Product).includes(:brand, :category, :product_specifications, :inventory).find_by(id: params[:id]) ||
+             policy_scope(Product).includes(:brand, :category, :product_specifications, :inventory).find_by(slug: params[:id])
         if @product.nil?
           render json: {
             error: "Product not found"
@@ -99,11 +99,15 @@ module Api
           :price,
           :compare_at_price,
           :cost_price,
-          :stock_status,
           :status,
+          :availability_status,
           :brand_id,
           :category_id
         )
+      end
+
+      def product_json(product)
+        product.as_json(methods: [:stock_quantity, :stock_status])
       end
     end
   end

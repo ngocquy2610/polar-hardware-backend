@@ -49,8 +49,14 @@ erDiagram
     decimal price
     decimal compare_at_price
     decimal cost_price
-    string stock_status
+    string availability_status
     string status
+  }
+
+  INVENTORIES {
+    bigint id PK
+    bigint product_id FK, UK
+    integer quantity
   }
 
   PRODUCT_SPECIFICATIONS {
@@ -65,11 +71,12 @@ erDiagram
   CATEGORIES ||--o{ CATEGORY_ATTRIBUTES : defines
   CATEGORIES ||--o{ PRODUCTS : categorizes
   BRANDS ||--o{ PRODUCTS : manufactures
+  PRODUCTS ||--o| INVENTORIES : tracks_stock
   PRODUCTS ||--o{ PRODUCT_SPECIFICATIONS : has
   CATEGORY_ATTRIBUTES ||--o{ PRODUCT_SPECIFICATIONS : defines
 ```
 
-Each product belongs to one category and one brand. Categories define attributes, and product specifications associate a product with a category attribute. The `(category_id, name)` pair on `category_attributes` and `(product_id, category_attribute_id)` pair on `product_specifications` are unique.
+Each product belongs to one category and one brand. Categories define attributes, and product specifications associate a product with a category attribute. Each product has at most one inventory record; stock availability is derived from its quantity, while `availability_status` represents states such as `coming_soon`. The `(category_id, name)` pair on `category_attributes`, `(product_id, category_attribute_id)` pair on `product_specifications`, and `product_id` on `inventories` are unique.
 
 ## C. Authorization
 

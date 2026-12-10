@@ -17,3 +17,4 @@ module Paginatable
       per_page: collection.limit_value
     }
   end
+end
