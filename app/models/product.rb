@@ -6,6 +6,8 @@ class Product < ApplicationRecord
   belongs_to :brand
 
   has_many :product_specifications, dependent: :destroy
+  has_many :cart_items, dependent: :restrict_with_error
+  has_many :order_items, dependent: :restrict_with_error
   has_one :inventory, dependent: :destroy
 
   validates :name, presence: true
@@ -13,7 +15,7 @@ class Product < ApplicationRecord
   validates :sku, presence: true
   validates :description, length: {maximum:200}
 
-  validates :price, presence: true
+  validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
 
   enum :availability_status, {
     available: "available",

@@ -1,6 +1,12 @@
 class User < ApplicationRecord
   # Include default devise modules. Others available are:
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+
+  has_one :cart, dependent: :destroy
+  has_many :orders
+  has_many :addresses, dependent: :destroy
+  after_create :create_cart!
+
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
   PHONE_REGEX = /\A\+?[0-9]{9,14}\z/

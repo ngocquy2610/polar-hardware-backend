@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_11_26_074141) do
+ActiveRecord::Schema[7.0].define(version: 2026_12_09_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -40,6 +40,20 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_26_074141) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "addresses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "full_name", null: false
+    t.string "phone", null: false
+    t.string "ward", null: false
+    t.string "city", null: false
+    t.boolean "is_default", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "street_line_1", null: false
+    t.index ["user_id"], name: "index_addresses_on_user_id"
+    t.index ["user_id"], name: "index_addresses_on_user_id_when_default", unique: true, where: "(is_default = true)"
   end
 
   create_table "brands", force: :cascade do |t|
@@ -128,6 +142,8 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_26_074141) do
     t.decimal "total", precision: 15, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "address_id", null: false
+    t.index ["address_id"], name: "index_orders_on_address_id"
     t.index ["user_id"], name: "index_orders_on_user_id"
     t.check_constraint "shipping_fee >= 0::numeric", name: "orders_shipping_fee_non_negative"
     t.check_constraint "subtotal >= 0::numeric", name: "orders_subtotal_non_negative"
@@ -178,11 +194,13 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_26_074141) do
     t.string "encrypted_password", default: "", null: false
     t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
+    t.datetime "remember_created_at"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "addresses", "users"
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "products"
   add_foreign_key "carts", "users"
@@ -190,6 +208,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_11_26_074141) do
   add_foreign_key "inventories", "products"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
+  add_foreign_key "orders", "addresses"
   add_foreign_key "orders", "users"
   add_foreign_key "product_specifications", "category_attributes"
   add_foreign_key "product_specifications", "products"
